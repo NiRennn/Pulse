@@ -7,6 +7,7 @@ const score = z.object({
 });
 const schema = z.object({
   version: z.literal(1),
+  learned: z.array(z.string()).default([]),
   current: z.int().min(1).max(10).optional(),
   level: z.int().min(1).max(10),
   best: z.record(id, score),
@@ -34,6 +35,7 @@ export const storage = {
     } catch {
       return {
         version: 1,
+        learned: [],
         level: 1,
         best: {},
         runs: {},

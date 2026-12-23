@@ -7,7 +7,7 @@ import { brand, copy } from "./brand";
 import { useGame, move, start, go } from "./store";
 import { feedback } from "./feedback";
 import s from "./style.module.css";
-import { RotateCcw, LogOut } from "lucide-react";
+import { RotateCcw, Pause } from "lucide-react";
 const color = (c: number) =>
   ["var(--wire)", "var(--mint)", "var(--purple)", "var(--gold)"][c];
 function Cell({
@@ -153,11 +153,8 @@ export function Board() {
   return (
     <section className={s.game} inert={winning}>
       <header>
-        <button
-          aria-label={copy.exit}
-          onClick={() => go(isDaily ? "daily" : "home")}
-        >
-          <LogOut style={{ transform: "rotate(180deg)" }} />
+        <button aria-label={copy.pause} onClick={() => go("pause")}>
+          <Pause fill="currentColor" size={19} />
         </button>
         <h2>{isDaily ? copy.daily : copy.level + " " + id.padStart(2, "0")}</h2>
         <button aria-label={copy.restart} onClick={() => start(id, true)}>

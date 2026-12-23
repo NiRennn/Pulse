@@ -5,7 +5,7 @@ import { campaign, generate } from "./LevelGenerator";
 import { won } from "./WinConditionChecker";
 import { resolve } from "./EnergyResolver";
 import { daily, day, countdown } from "../DailyChallengeService";
-import { move, useGame, start } from "../store";
+import { move, useGame, start, dismissLessons, tick } from "../store";
 import { storage } from "../ProgressStorage";
 it("rotates clockwise and respects locks", () => {
   expect(rotate(9)).toBe(3);
@@ -60,10 +60,12 @@ it("verifies 365 daily puzzles", () => {
 });
 it("undoes and resumes a run", () => {
   start("2");
+  dismissLessons();
   const original = useGame.getState().tiles;
   move(0);
   move(0);
   start("2");
+  dismissLessons();
   move();
   move();
   expect(useGame.getState().tiles).toEqual(original);
@@ -78,6 +80,7 @@ it("solves all campaign boards and two days through gameplay", () => {
     if (+id) expect(n).toBe([3, 3, 4, 4, 5, 5, 6, 6, 7, 8][+id - 1]);
     expect(won(initial)).toBe(false);
     start(id, true);
+    dismissLessons();
     solution.forEach((target, i) => {
       for (let k = 0; k < 3; k++) {
         const t = useGame.getState().tiles[i];
@@ -95,4 +98,21 @@ it("falls back on corrupt or obsolete storage", () => {
     expect(storage.load().level).toBe(1);
   }
   vi.unstubAllGlobals();
+});
+
+it("pauses gameplay until the new lesson is acknowledged", () => {
+  const original = useGame.getState();
+  useGame.setState({ p: { ...original.p, learned: [] } });
+  start("1", true);
+  expect(useGame.getState().lessons).toEqual(["rotate"]);
+  tick();
+  move(4);
+  expect(useGame.getState().seconds).toBe(0);
+  expect(useGame.getState().history).toHaveLength(0);
+  dismissLessons();
+  start("1", true);
+  expect(useGame.getState().lessons).toEqual([]);
+  start("2", true);
+  expect(useGame.getState().lessons).toEqual(["corner"]);
+  useGame.setState(original);
 });

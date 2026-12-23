@@ -32,13 +32,32 @@ try {
       }
       await check("home");
       await page.getByText("Начать игру").tap();
+      await check("tutorial");
+      await page.waitForTimeout(1100);
+      await page.getByText("Время 00:00").waitFor();
+      await page.getByText("Понятно").tap();
       await check("board");
       await page.getByLabel("Провод 5", { exact: true }).tap();
       await page.waitForTimeout(1600);
       await page.getByText("Следующий уровень").tap();
-      await page.getByLabel("Выйти").tap();
+      await page.getByText("Понятно").tap();
+      await page.getByLabel("Пауза").tap();
+      await check("pause");
+      const dialog = page.getByRole("dialog");
+      const time = page.getByText(/^Время /);
+      const frozen = await time.innerText();
+      await dialog.getByText("Настройки").tap();
+      await check("pause-settings");
+      await dialog.getByRole("switch").first().tap();
+      await page.waitForTimeout(1100);
+      assert.equal(await time.innerText(), frozen);
+      await dialog.getByText("Назад").tap();
+      await dialog.getByText("Продолжить").tap();
+      await page.getByLabel("Пауза").tap();
+      await dialog.getByText("Выйти в меню").tap();
       await page.getByText("Уровень дня").tap();
       await page.getByText("Начать", { exact: true }).tap();
+      await page.getByText("Понятно").tap();
       await check("daily");
       const first = page
         .locator("button[aria-label^=Приёмник]:enabled")
@@ -62,7 +81,8 @@ try {
       await page.getByText("Ходы 1").waitFor();
       assert.equal(await page.getByText(/Отменить|Подключено/).count(), 0);
       await page.getByText(/^Время 00:0[1-9]/).waitFor();
-      await page.getByLabel("Заново").tap();
+      await page.getByLabel("Пауза").tap();
+      await dialog.getByText("Заново").tap();
       await page.getByText("Ходы 0").waitFor();
       await page.evaluate(() => {
         const p = JSON.parse(localStorage.getItem("pulse.progress"));

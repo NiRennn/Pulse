@@ -211,7 +211,7 @@ time {
 .menu header {
   margin-bottom: 3dvh;
 }
-.menu i {
+:is(.menu, .pause) i {
   margin-left: auto;
   border-radius: 24px;
   width: 42px;
@@ -219,7 +219,7 @@ time {
   padding: 4px;
   flex-shrink: 0;
 }
-.menu i:before {
+:is(.menu, .pause) i:before {
   content: "";
   display: block;
   width: 17px;
@@ -227,10 +227,10 @@ time {
   background: white;
   border-radius: 50%;
 }
-.menu [aria-checked="true"] i {
+:is(.menu, .pause) [aria-checked="true"] i {
   background: var(--mint);
 }
-.menu [aria-checked="true"] i:before {
+:is(.menu, .pause) [aria-checked="true"] i:before {
   margin-left: auto;
   background: #102426;
 }
@@ -344,4 +344,89 @@ aside {
   .levels small {
     font-size: 10px;
   }
+}
+.pause,
+.lesson {
+  background: #131a22;
+  color: inherit;
+  width: min(90%, 400px);
+  max-height: calc(100dvh - var(--top) - var(--bottom) - 24px);
+  border: 1px solid #ffffff15;
+  border-radius: 26px;
+  padding: 24px;
+}
+.pause::backdrop,
+.lesson::backdrop {
+  background: #05080dcc;
+  backdrop-filter: blur(5px);
+}
+.lesson > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0;
+}
+.lesson > div > svg {
+  width: 56px;
+  flex-shrink: 0;
+  background: var(--tile);
+  border-radius: var(--radius);
+}
+.lesson h3,
+.lesson p {
+  text-align: left;
+}
+.lesson h3 {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+.lesson p {
+  color: #bdc8d6;
+  font-size: 14px;
+}
+.lesson > div:first-child {
+  flex-direction: column;
+  margin: 0 0 22px;
+}
+.lesson > div:first-child svg {
+  width: 86px;
+}
+.lesson > div:first-child :is(h3, p) {
+  text-align: center;
+}
+.lesson > div:first-child h3 {
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+.lesson .primary {
+  min-height: 50px;
+  border-radius: 15px;
+  font-size: 16px;
+}
+
+.pause[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(16px, 5vw, 24px);
+}
+.pause h2 {
+  margin: 4px 0 10px;
+  font-size: 25px;
+}
+.pause button {
+  min-height: 54px;
+}
+.pause .row {
+  justify-content: flex-start;
+  text-align: left;
+  background: #1c2530;
+}
+.pause .row svg:first-child {
+  margin-left: 0;
+  width: 21px;
+  color: var(--mint);
+}
+.pause .row:last-child svg {
+  color: #a7b3c5;
 }

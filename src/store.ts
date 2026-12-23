@@ -4,7 +4,9 @@ import { daily } from "./DailyChallengeService";
 import { turn, type Tile } from "./game/TileRotation";
 import { won } from "./game/WinConditionChecker";
 import { storage, type Progress } from "./ProgressStorage";
-type Screen = "home" | "levels" | "settings" | "daily" | "play" | "win";
+import { lessonsFor, type Lesson } from "./lessons";
+type Screen =
+  "home" | "levels" | "settings" | "daily" | "play" | "pause" | "win";
 type State = {
   p: Progress;
   screen: Screen;
@@ -13,6 +15,7 @@ type State = {
   history: number[];
   seconds: number;
   error: boolean;
+  lessons: Lesson[];
 };
 export const useGame = create<State>(() => ({
   p: storage.load(),
@@ -22,6 +25,7 @@ export const useGame = create<State>(() => ({
   history: [],
   seconds: 0,
   error: false,
+  lessons: [],
 }));
 const { getState: get, setState: set } = useGame;
 export const go = (screen: Screen) => set({ screen });
@@ -45,12 +49,18 @@ export function start(id: string, reset = false) {
   if (won(tiles)) return start(id, true);
   set({
     screen: "play",
+    lessons: lessonsFor(tiles, p.learned),
     id,
     tiles,
     history: run?.history ?? [],
     seconds: run?.seconds ?? 0,
   });
   checkpoint();
+}
+export function dismissLessons() {
+  const { p, lessons } = get();
+  save({ ...p, learned: [...p.learned, ...lessons] });
+  set({ lessons: [] });
 }
 function checkpoint() {
   const { id, p, history, seconds, tiles } = get();
@@ -80,7 +90,7 @@ function checkpoint() {
   go("win");
 }
 export function tick() {
-  if (get().screen === "play") {
+  if (get().screen === "play" && !get().lessons.length) {
     set({ seconds: get().seconds + 1 });
     checkpoint();
   }
@@ -88,7 +98,7 @@ export function tick() {
 export function move(index?: number) {
   const s = get(),
     i = index ?? s.history.at(-1);
-  if (i === undefined || s.screen !== "play") return;
+  if (i === undefined || s.screen !== "play" || s.lessons.length) return;
   const tiles = s.tiles.slice(),
     t = tiles[i];
   if (!t || turn(t) === t) return;

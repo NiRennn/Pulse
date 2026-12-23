@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { motion, MotionConfig } from "motion/react";
 import {
@@ -14,6 +14,8 @@ import {
   Vibrate,
   Sparkles,
   Trophy,
+  RotateCcw,
+  LogOut,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import { brand, copy as t } from "./brand";
@@ -84,12 +86,90 @@ function Home() {
     </section>
   );
 }
+function SettingsControls() {
+  const settings = useGame((x) => x.p.settings);
+  return (Object.keys(settings) as (keyof typeof settings)[]).map((key, i) => {
+    const Icon = [Volume2, Vibrate, Sparkles][i];
+    return (
+      <button
+        key={key}
+        className={s.row}
+        role="switch"
+        aria-checked={settings[key]}
+        onClick={() => toggle(key)}
+      >
+        <Icon />
+        {t.options[key]}
+        <i />
+      </button>
+    );
+  });
+}
+function PauseMenu() {
+  const id = useGame((state) => state.id);
+  const [options, setOptions] = useState(false);
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  const back = () => (options ? setOptions(false) : go("play"));
+  return (
+    <dialog
+      ref={ref}
+      className={s.pause}
+      aria-labelledby="pause-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        back();
+      }}
+    >
+      <h2 id="pause-title">{options ? t.settings : t.pause}</h2>
+      {options ? (
+        <>
+          <SettingsControls />
+          <button className={s.primary} onClick={back}>
+            <ChevronLeft />
+            {t.back}
+          </button>
+        </>
+      ) : (
+        <>
+          <button className={s.primary} onClick={back}>
+            <Play fill="currentColor" size={19} />
+            {t.play}
+          </button>
+          <button className={s.row} onClick={() => start(id, true)}>
+            <RotateCcw />
+            {t.restart}
+          </button>
+          <button className={s.row} onClick={() => setOptions(true)}>
+            <Settings2 />
+            {t.settings}
+            <ChevronRight />
+          </button>
+          <button className={s.row} onClick={() => go("home")}>
+            <LogOut />
+            {t.exit}
+          </button>
+        </>
+      )}
+    </dialog>
+  );
+}
 function Menu({ date }: { date: string }) {
   const {
     screen,
-    p: { settings, best, level, runs },
+    p: { best, level, runs },
   } = useGame();
-  if (screen === "home" || screen === "play" || screen === "win") return null;
+  if (
+    screen === "home" ||
+    screen === "play" ||
+    screen === "pause" ||
+    screen === "win"
+  )
+    return null;
   const dates = Object.keys(best)
     .filter((k) => k.includes("-"))
     .sort()
@@ -140,22 +220,7 @@ function Menu({ date }: { date: string }) {
           })}
         </div>
       ) : screen === "settings" ? (
-        (Object.keys(settings) as (keyof typeof settings)[]).map((key, i) => {
-          const Icon = [Volume2, Vibrate, Sparkles][i];
-          return (
-            <button
-              key={key}
-              className={s.row}
-              role="switch"
-              aria-checked={settings[key]}
-              onClick={() => toggle(key)}
-            >
-              <Icon />
-              {t.options[key]}
-              <i />
-            </button>
-          );
-        })
+        <SettingsControls />
       ) : (
         <>
           <CalendarDays size={48} color="var(--gold)" />
@@ -232,6 +297,7 @@ function Win() {
     </motion.section>
   );
 }
+import { Tutorial } from "./Tutorial";
 function App() {
   const screen = useGame((x) => x.screen),
     reduced = useGame((x) => x.p.settings.reduced),
@@ -245,14 +311,14 @@ function App() {
       if (
         state.id.includes("-") &&
         state.id !== today &&
-        ["play", "win"].includes(state.screen)
+        ["play", "pause", "win"].includes(state.screen)
       )
         go("daily");
       else if (!document.hidden) tick();
     }, 1000);
     return () => clearInterval(timer);
   }, []);
-  const playing = screen === "play" || screen === "win";
+  const playing = screen === "play" || screen === "pause" || screen === "win";
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "never"}>
       <main
@@ -271,7 +337,9 @@ function App() {
           ) : (
             <Menu date={date} />
           )}
+          {screen === "pause" && <PauseMenu />}
           {screen === "win" && <Win />}
+          {screen === "play" && <Tutorial />}
         </motion.div>
         {error && <aside>{t.error}</aside>}
       </main>
